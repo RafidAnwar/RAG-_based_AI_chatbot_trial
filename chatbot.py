@@ -5,7 +5,7 @@ This file is built across Chapters 2 and 3 of the course:
   Chapter 2: the retrieval tool and the agent (search + answer)
   Chapter 3: structured citations and middleware
 
-The UI (app.py) and the grader (evaluate.py) both import from here,
+The UI (app.py)both import from here,
 so the "brain" lives in exactly one place.
 """
 
@@ -139,7 +139,7 @@ Citations:
 
 
 def build_agent():
-    """Create the chatbot agent. Called once by app.py and evaluate.py."""
+    """Create the chatbot agent. Called once by app.py"""
     return create_agent(
         model=init_chat_model(MODEL, temperature=0),
         tools=[search_documents],
@@ -173,7 +173,7 @@ def build_agent():
 def message_text(message) -> str:
     """Pull plain text out of a message, whatever shape its content is in.
     Gemini returns .content as a list of blocks; this flattens it to a string.
-    Used by safe_answer() here and by the judge in evaluate.py."""
+    Used by safe_answer() here"""
     content = getattr(message, "content", "") or ""
     if isinstance(content, list):  # some providers return a list of blocks
         return " ".join(

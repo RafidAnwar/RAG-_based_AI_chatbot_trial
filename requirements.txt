@@ -1,7 +1,7 @@
 # Roya's Imaginary Cafe RAG Chatbot — dependencies
 #
 # Requires Python 3.10+ (LangChain 1.x and Streamlit 1.4x+ both need it).
-# pip can't enforce that, so app.py / ingest.py / evaluate.py also check at
+# pip can't enforce that, so app.py / ingest.py also check at
 # runtime and exit with a clear message on older Pythons. See SETUP.md.
 #
 # We read PDFs and text files with pypdf + langchain-core directly, so there's

@@ -91,23 +91,54 @@ def build_database(force: bool = False):
     # Build into a PRIVATE staging dir next to DB_DIR (same filesystem, so the
     # rename below is atomic). Concurrent builders never share a directory.
     print("Embedding chunks and building the database…")
-    parent = os.path.dirname(os.path.abspath(DB_DIR)) or "."
-    os.makedirs(parent, exist_ok=True)
-    staging = tempfile.mkdtemp(prefix=".chroma_build_", dir=parent)
-    Chroma.from_documents(
-        chunks,
-        embedding=GoogleGenerativeAIEmbeddings(model="gemini-embedding-001"),
-        persist_directory=staging,
-        collection_metadata={"hnsw:space": "cosine"},
-    )
 
-    # Atomically claim DB_DIR. If another process already won the race, keep theirs.
-    try:
-        os.replace(staging, DB_DIR)
-        print(f"Done! Database saved to {DB_DIR}/ — now run:  python -m streamlit run app.py")
-    except OSError:
-        shutil.rmtree(staging, ignore_errors=True)
-        print(f"Database already built by another process — using {DB_DIR}/")
+    # Windows: build directly to avoid database file-locking issues
+    if os.name == "nt":
+
+        Chroma.from_documents(
+            chunks,
+            embedding=GoogleGenerativeAIEmbeddings(
+                model="gemini-embedding-001"
+            ),
+            persist_directory=DB_DIR,
+            collection_metadata={"hnsw:space": "cosine"},
+        )
+
+        print(f"Done! Database saved to {DB_DIR}/")
+
+    
+    else:
+
+        parent = os.path.dirname(os.path.abspath(DB_DIR)) or "."
+        os.makedirs(parent, exist_ok=True)
+
+        staging = tempfile.mkdtemp(
+            prefix=".chroma_build_",
+            dir=parent
+        )
+
+        Chroma.from_documents(
+            chunks,
+            embedding=GoogleGenerativeAIEmbeddings(
+                model="gemini-embedding-001"
+            ),
+            persist_directory=staging,
+            collection_metadata={"hnsw:space": "cosine"},
+        )
+
+        try:
+            os.replace(staging, DB_DIR)
+            print(f"Done! Database saved to {DB_DIR}/")
+
+        except OSError:
+            if os.path.isdir(DB_DIR) and os.listdir(DB_DIR):
+                shutil.rmtree(staging, ignore_errors=True)
+                print(
+                    f"Database already built by another process "
+                    f"— using {DB_DIR}/"
+                )
+            else:
+                raise
 
 if __name__ == "__main__":
     build_database(force=True)
