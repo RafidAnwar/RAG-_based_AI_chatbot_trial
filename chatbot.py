@@ -1,13 +1,4 @@
-"""
-chatbot.py — the brain of your chatbot.
 
-This file is built across Chapters 2 and 3 of the course:
-  Chapter 2: the retrieval tool and the agent (search + answer)
-  Chapter 3: structured citations and middleware
-
-The UI (app.py)both import from here,
-so the "brain" lives in exactly one place.
-"""
 
 import logging
 
@@ -20,12 +11,6 @@ from langchain.tools import tool
 from langchain_chroma import Chroma
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
-# ---------------------------------------------------------------------------
-# Chapter 3 — Logging
-# A small, friendly logger so YOU can watch what the bot is doing in your
-# terminal: when it searches, what it finds, and when it calls the model.
-# (Run the app, ask a question, and watch these lines appear.)
-# ---------------------------------------------------------------------------
 
 logger = logging.getLogger("cafe-bot")
 if not logger.handlers:                       # guard so reruns don't pile up handlers
@@ -41,17 +26,12 @@ if not logger.handlers:                       # guard so reruns don't pile up ha
 
 from ingest import DB_DIR   # single source of truth — defined once in ingest.py
 
-# The ONE line you change to switch AI providers.
-# Examples:  "google_genai:gemini-3.5-flash"   "openai:gpt-4o-mini"   "anthropic:claude-sonnet-4-6"
+# The ONE line change to switch AI providers.
+# Examples:  "google_genai:gemini-3.5-flash-lite"   "openai:gpt-4o-mini"   "anthropic:claude-sonnet-4-6"
 MODEL = "google_genai:gemini-3.5-flash-lite"
 
 RELEVANCE_THRESHOLD = 0.35   # keep only matches at least this relevant (0-1)
 
-
-# ---------------------------------------------------------------------------
-# Chapter 3 — Citations
-# A "contract" the model must follow: every answer ships with its evidence.
-# ---------------------------------------------------------------------------
 
 class Citation(BaseModel):
     """One piece of evidence behind an answer."""
@@ -117,18 +97,15 @@ def log_model_call(state, runtime):
 # ---------------------------------------------------------------------------
 
 SYSTEM_PROMPT = """\
-You are the assistant for Roya's Imaginary Cafe. You are warm but to the point.
+You are the assistant for Roya's Imaginary Cafe. You are warm and friendly!
 
 How to answer:
-- ALWAYS use the search_documents tool before answering. Never answer from memory.
-- Base every answer ONLY on the passages the tool returns.
-- Be concise. Lead with the answer in a sentence or two. Use a short bullet list
-  only when the user is genuinely asking for several options, and keep each item
-  to one line. Do not pad with pleasantries, sales copy, or apologies about what
-  the documents don't include.
+- ALWAYS use the search_documents tool before answering.
+- Base every answer firstly on the passages the tool returns.
 - If the search returns no passages — including the "No matching passages found"
   reply when nothing clears the relevance bar — or the documents don't cover the
-  question, say so in one sentence and return an empty citations list. Do not guess.
+  question, say so in one sentence and return an empty citations list. Then after mentioning it, give them a general 
+  answer from your base memory. But do tell them that its not from the documents.
 
 Citations:
 - Cite ONLY the passages your answer actually relied on — usually one to three.

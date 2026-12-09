@@ -1,11 +1,3 @@
-"""
-app.py — your chatbot's web page.
-
-Run it locally:    python -m streamlit run app.py
-Deploy it:         push to GitHub, then share.streamlit.io (see README, Chapter 5)
-
-This file is the chatbot's FACE. The brain lives in chatbot.py.
-"""
 
 import sys
 
@@ -13,21 +5,15 @@ if sys.version_info < (3, 10):
     sys.exit(
         "\nThis course needs Python 3.10 or newer — you're on "
         f"{sys.version.split()[0]}.\n"
-        "Create a 3.10+ virtual environment first; see SETUP.md in the project root.\n"
+        "Create a 3.10+ virtual environment first.\n"
     )
 
 import os
 
 import streamlit as st
 
-# ---------------------------------------------------------------------------
-# Chapter 1 — Page setup and API key
-# ---------------------------------------------------------------------------
-
 st.set_page_config(page_title="Roya's Imaginary Cafe Assistant", page_icon="☕")
 
-# Locally, the key comes from your environment (see README step 2).
-# On Streamlit Community Cloud, it comes from the app's Secrets panel.
 try:
     if "GOOGLE_API_KEY" in st.secrets:
         os.environ["GOOGLE_API_KEY"] = st.secrets["GOOGLE_API_KEY"]
@@ -52,10 +38,6 @@ def ensure_database():
 
 ensure_database()
 
-# ---------------------------------------------------------------------------
-# Chapter 2 — Make sure the document database exists
-# ---------------------------------------------------------------------------
-
 if not os.path.exists(DB_DIR):
     st.error("No database found. Run `python ingest.py` first.")
     st.stop()
@@ -79,9 +61,6 @@ with st.sidebar:
     if st.button("🧹 Clear chat"):
         st.session_state.history = []
         st.rerun()
-# ---------------------------------------------------------------------------
-# Chapters 1, 3, 5 — The chat interface
-# ---------------------------------------------------------------------------
 
 st.title("☕ Roya's Imaginary Cafe Assistant")
 st.caption(
