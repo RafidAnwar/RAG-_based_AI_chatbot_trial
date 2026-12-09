@@ -19,7 +19,7 @@ accessible. No installation or API key is required to try it out.
 Explore my professional background, technical skills, research experience,
 and projects through an interactive AI-powered conversation.
 
-👉 **[(https://static.streamlit.io/badges/streamlit_badge_black_white.svg)Click here to try my AI Portfolio Assistant](https://rafid-portfolio-bot.streamlit.app)**
+**[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)Click here to try my AI Portfolio Assistant](https://rafid-portfolio-bot.streamlit.app)**
 ## ✨ Features
 
 - **Interactive Q&A:** Ask questions about my education, skills, projects,
