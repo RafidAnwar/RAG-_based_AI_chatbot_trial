@@ -14,7 +14,7 @@ import os
 
 import streamlit as st
 
-st.set_page_config(page_title="Roya's Imaginary Cafe Assistant", page_icon="☕")
+st.set_page_config(page_title="Rafid Anwar's Digital Assistant", page_icon="👩🏻‍💻")
 
 try:
     if "GOOGLE_API_KEY" in st.secrets:
@@ -54,29 +54,16 @@ def get_agent():
 
 agent = get_agent()
 
-with st.sidebar:
-    st.header("☕ About")
-    st.write(
-        "I'm the assistant for Roya's Imaginary Cafe. Ask me about our menu, "
-        "policies, and employee handbook — every answer shows its sources."
-    )
-    if st.button("🧹 Clear chat"):
-        st.session_state.history = []
-        st.rerun()
-
-st.title("☕ Roya's Imaginary Cafe Assistant")
-st.caption(
-    "Ask me about Roya's Imaginary Cafe — our menu, policies, and employee "
-    "handbook. Every answer shows its sources."
+st.title("👩🏻‍💻 Rafid Anwar's Digital Assistant ")
+st.write(
+    "Herzlichen Wilkommen! I'm the assistant for Rafid Anwar. Ask me anything about his "
+    "life, education or experience — every answer is retrieved from my database and delivered with proper citations!"
 )
 
 if "history" not in st.session_state:
     st.session_state.history = []
 
-
 def show_citations(citations: list[dict]):
-    """Chapter 3 — render each citation as a clickable, expandable source.
-    De-duplicates so the same passage never shows up twice."""
     seen = set()
     for c in citations:
         key = (c["source"], c["quote"])
@@ -100,7 +87,16 @@ def stream_response(text):
         time.sleep(0.03)
 
 # Handle a new question
-question = st.chat_input("Ask a question about the documents…")
+with st.bottom:
+    col1, col2 = st.columns([9, 1], vertical_alignment="center")
+
+    with col1:
+        question = st.chat_input("Ask a question about Rafid...")
+
+    with col2:
+        if st.button("🗑️", help="Clear chat"):
+            st.session_state.history = []
+            st.rerun()
 
 if question:
     st.session_state.history.append({"role": "user", "content": question})

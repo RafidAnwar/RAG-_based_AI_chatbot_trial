@@ -22,25 +22,21 @@ DATA_DIR = os.path.join(_HERE, "data")
 # chroma_db must live somewhere WRITABLE. On Streamlit Cloud the repo mount is
 # read-only, so default to the OS temp dir; override with CHROMA_DB_DIR if set.
 DB_DIR = os.environ.get(
-    "CHROMA_DB_DIR", os.path.join(tempfile.gettempdir(), "roya_cafe_chroma_db")
+    "CHROMA_DB_DIR", os.path.join(tempfile.gettempdir(), "rafid_chroma_db")
 )
 
 
 def load_documents():
-    """Read every supported file in data/ into LangChain Documents.
-
-    We read PDFs with pypdf and text files directly — no langchain-community
-    (it's being sunset). Each Document carries its file name as `source`, which
-    is what citations display later.
-    """
     docs = []
     for name in sorted(os.listdir(DATA_DIR)):
         path = os.path.join(DATA_DIR, name)
         lower = name.lower()
         if lower.endswith(".pdf"):
+            print(f"Loading {name}")
             text = "\n".join(page.extract_text() or "" for page in PdfReader(path).pages)
             docs.append(Document(page_content=text, metadata={"source": name}))
         elif lower.endswith((".md", ".txt")):
+            print(f"Loading {name}")
             with open(path, encoding="utf-8") as f:
                 docs.append(Document(page_content=f.read(), metadata={"source": name}))
         else:
@@ -50,11 +46,6 @@ def load_documents():
 
 def build_database(force: bool = False):
     """Split documents into chunks, embed them, and save the database.
-
-    Race-safe: builds into a private staging dir, then atomically renames it
-    into place. If a database already exists, skips the rebuild — so two
-    processes starting at once (as Streamlit Cloud does on cold start) can't
-    delete the directory out from under each other.
     """
     # Already built? Don't touch it (unless a manual rebuild forces it).
     if os.path.exists(DB_DIR) and os.listdir(DB_DIR):
@@ -78,8 +69,7 @@ def build_database(force: bool = False):
 
     print(f"  {len(docs)} document(s) → {len(chunks)} chunks")
 
-    # Build into a PRIVATE staging dir next to DB_DIR (same filesystem, so the
-    # rename below is atomic). Concurrent builders never share a directory.
+
     print("Embedding chunks and building the database…")
 
     # Windows: build directly to avoid database file-locking issues
