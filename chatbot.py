@@ -47,11 +47,6 @@ class AnswerWithCitations(BaseModel):
     )
 
 
-# ---------------------------------------------------------------------------
-# Chapter 2 — The retrieval tool
-# This is how the agent "looks things up" in your documents.
-# ---------------------------------------------------------------------------
-
 def get_database() -> Chroma:
     """Open the vector database that ingest.py created."""
     embeddings = GoogleGenerativeAIEmbeddings(model="gemini-embedding-001")
@@ -77,13 +72,6 @@ def search_documents(query: str) -> str:
     )
 
 
-# ---------------------------------------------------------------------------
-# Chapter 3 — Middleware
-# A small function that runs every time the agent is about to call the model.
-# This one just logs — but the same hook is where memory, guardrails,
-# and PII filters plug in later (see Chapter 5's "next steps").
-# ---------------------------------------------------------------------------
-
 @before_model
 def log_model_call(state, runtime):
     """Log a line each time the agent is about to call the model — this is the
@@ -91,10 +79,6 @@ def log_model_call(state, runtime):
     logger.info("🤖 calling the model (%d messages in context)", len(state["messages"]))
     return None  # we're only observing, not changing anything
 
-
-# ---------------------------------------------------------------------------
-# Chapter 2 — The agent
-# ---------------------------------------------------------------------------
 
 SYSTEM_PROMPT = """\
 You are the assistant for Roya's Imaginary Cafe. You are warm and friendly!
@@ -122,30 +106,9 @@ def build_agent():
         tools=[search_documents],
         system_prompt=SYSTEM_PROMPT,
         response_format=AnswerWithCitations,
-        # --- Extension seams (Chapter 5.4) ---------------------------------
-        # The middleware list is THE place to add behavior without touching the
-        # agent. Today it's just the logger. You grow the bot by writing a
-        # @before_model (or @after_model) function and dropping it in here:
-        #
-        #   log_model_call,   # ← observability (built in this course)
-        #   # memory-here     → conversation memory / summarization
-        #   # pii-here        → redact personal info before it reaches the model
-        #   # guardrails-here → input/output safety checks (content filters)
-        #
-        # Same list, more entries — that's the whole extension story.
         middleware=[log_model_call],
     )
 
-
-# ---------------------------------------------------------------------------
-# Safe accessor — use this everywhere instead of result["structured_response"]
-#
-# Once in a while the model finishes a turn without emitting the structured
-# object. Reading result["structured_response"] directly then returns None,
-# and the next line (response.answer) crashes with a confusing error. This
-# helper catches that case and falls back to the model's plain-text reply,
-# so the app never hard-crashes in front of a learner.
-# ---------------------------------------------------------------------------
 
 def message_text(message) -> str:
     """Pull plain text out of a message, whatever shape its content is in.

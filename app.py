@@ -1,5 +1,7 @@
 
 import sys
+import time
+import re
 
 if sys.version_info < (3, 10):
     sys.exit(
@@ -92,6 +94,11 @@ for msg in st.session_state.history:
         st.write(msg["content"])
         show_citations(msg.get("citations", []))
 
+def stream_response(text):
+    for word in re.findall(r"\S+\s*|\s+", text):
+        yield word
+        time.sleep(0.03)
+
 # Handle a new question
 question = st.chat_input("Ask a question about the documents…")
 
@@ -110,7 +117,7 @@ if question:
             # safe_answer() never returns None, so the UI can't crash here
             response = safe_answer(agent.invoke({"messages": messages}))
 
-        st.write(response.answer)
+        st.write_stream(stream_response(response.answer))
         citations = [{"source": c.source, "quote": c.quote} for c in response.citations]
         show_citations(citations)
 
