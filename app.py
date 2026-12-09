@@ -56,8 +56,9 @@ agent = get_agent()
 
 st.title("👩🏻‍💻 Rafid Anwar's Digital Assistant ")
 st.write(
-    "Herzlichen Wilkommen! I'm the assistant for Rafid Anwar. Ask me anything about his "
-    "life, education or experience — every answer is retrieved from my database and delivered with proper citations!"
+    "Welcome! I'm the digital assistant of Rafid Anwar. Ask me anything about "
+    "his personal & professional background, education, technical skills, projects, research experience,"
+    "and career interests — every answer is retrieved from my database and delivered with proper citations!"
 )
 
 if "history" not in st.session_state:
