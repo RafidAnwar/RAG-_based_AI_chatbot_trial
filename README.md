@@ -19,10 +19,7 @@ accessible. No installation or API key is required to try it out.
 Explore my professional background, technical skills, research experience,
 and projects through an interactive AI-powered conversation.
 
-👉 **[Click here to try my AI Portfolio Assistant](https://rafid-portfolio-bot.streamlit.app)**
-
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://rafid-portfolio-bot.streamlit.app)
-
+👉 **[(https://static.streamlit.io/badges/streamlit_badge_black_white.svg)Click here to try my AI Portfolio Assistant](https://rafid-portfolio-bot.streamlit.app)**
 ## ✨ Features
 
 - **Interactive Q&A:** Ask questions about my education, skills, projects,
@@ -38,12 +35,12 @@ and projects through an interactive AI-powered conversation.
 
 ## 🛠️ Tech Stack
 
-| Technology | Purpose |
-|---|---|
-| Python | Backend development |
+| Technology    | Purpose |
+|---------------|---|
+| Python        | Backend development |
 | Google Gemini | LLM-powered response generation |
-| ChromaDB | Vector database and semantic retrieval |
-| Streamlit | Interactive chatbot interface | RAG | 
+| ChromaDB      | Vector database and semantic retrieval |
+| Streamlit     | RAG |
 
 ## 🧠 How It Works
 
@@ -104,25 +101,9 @@ chatbot/
 └── README.md             # Project documentation
 ```
 
-## 🔄 Updating the Knowledge Base
-
-To update the chatbot with new information:
-
-1. Add or modify PDF, Markdown (`.md`), or text (`.txt`) files
-   in the `data/` directory.
-2. Rebuild the vector database:
-
-   ```bash
-   python ingest.py
-   ```
-
-3. Restart the Streamlit application.
-
-No changes to the chatbot's core logic are required.
-
 ## 🌐 Portfolio
 
-Visit my personal portfolio to learn more about my work, technical
+Visit my personal website to learn more about my work, technical
 background, and professional interests.
 
 [rafidanwar.github.io](https://rafidanwar.github.io/)
